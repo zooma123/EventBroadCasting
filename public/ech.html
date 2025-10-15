@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pusher Event Test</title>
+</head>
+<body>
+  <h2>Listening for Pusher Events...</h2>
+  <div id="status">Waiting for events...</div>
+
+  <!-- ✅ Include Pusher CDN -->
+  <script src="https://js.pusher.com/8.3/pusher.min.js"></script>
+  <!-- ✅ Include Laravel Echo CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/laravel-echo@1.15.0/dist/echo.iife.js"></script>
+
+ <script>
+  // === Enable Pusher Debugging ===
+  Pusher.logToConsole = true; // shows detailed logs in the browser console
+
+  const pusherKey = "a751bc5736189e6fde67"; // your app key
+  const pusherCluster = "mt1"; // your cluster
+
+  // Create Pusher instance directly (for debugging)
+  const pusher = new Pusher(pusherKey, {
+    cluster: pusherCluster,
+    forceTLS: false, // false for local (http), true for production (https)
+  });
+
+  // Log when connected
+  pusher.connection.bind('connected', () => {
+    console.log("✅ Connected to Pusher successfully!");
+  });
+
+  // Log any connection errors
+  pusher.connection.bind('error', (err) => {
+    console.error("❌ Pusher connection error:", err);
+  });
+
+  // === Initialize Echo with that Pusher instance ===
+  window.Echo = new Echo({
+    broadcaster: "pusher",
+    key: pusherKey,
+    cluster: pusherCluster,
+    forceTLS: false,
+    client: pusher, // reuse the same Pusher instance
+  });
+
+  console.log('Subscribing to users channel...');
+
+  window.Echo.channel("users")
+    .listen(".UserEvent", (e) => {
+      console.log("✅ Event received:", e);
+      document.getElementById("status").innerText = "Event received: " + e.message;
+      alert("Event received: " + e.message);
+    })
+    .error((error) => {
+      console.error("❌ Channel error:", error);
+    });
+
+  console.log('Subscription setup complete');
+</script>
+
+</body>
+</html>
